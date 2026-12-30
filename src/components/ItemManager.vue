@@ -5,7 +5,7 @@
       <button
         class="btn btn-ghost btn-sm"
         :disabled="!hasItems"
-        @click="$emit('clear-all')"
+        @click="showClearConfirm = true"
       >
         清空
       </button>
@@ -54,6 +54,29 @@
       </div>
     </div>
   </div>
+
+  <Teleport to="body">
+    <div
+      v-if="showClearConfirm"
+      class="modal-overlay"
+      @click.self="showClearConfirm = false"
+    >
+      <div class="modal">
+        <div class="modal-title">清空转盘</div>
+        <div class="confirm-message">
+          确定要清空当前转盘的全部奖项吗？此操作不可撤销。
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-danger" @click="confirmClear">
+            确定清空
+          </button>
+          <button class="btn btn-ghost" @click="showClearConfirm = false">
+            取消
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -66,6 +89,7 @@ const props = defineProps({
 const emit = defineEmits(['add-item', 'remove-item', 'clear-all'])
 
 const newItemText = ref('')
+const showClearConfirm = ref(false)
 
 const hasItems = computed(() => props.items.length > 0)
 
@@ -91,6 +115,11 @@ function addItems() {
   emit('add-item', lines)
   newItemText.value = ''
 }
+
+function confirmClear() {
+  showClearConfirm.value = false
+  emit('clear-all')
+}
 </script>
 
 <style scoped>
@@ -99,5 +128,12 @@ function addItems() {
   min-height: 60px;
   line-height: 1.5;
   font-family: var(--font-body);
+}
+
+.confirm-message {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 </style>
