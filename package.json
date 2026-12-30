@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vercel/kv": "^2.0.0",
+    "@upstash/redis": "^1.38.2",
     "jsonwebtoken": "^9.0.3",
     "vue": "^3.5.39"
   },

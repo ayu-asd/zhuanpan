@@ -86,7 +86,8 @@ export default async function handler(req, res) {
       const frontUrl = `${baseUrl}/#/login?token=${encodeURIComponent(token)}`
       res.redirect(frontUrl)
     } catch (e) {
-      res.status(500).send(`登录失败: ${e.message}`)
+      const detail = e.cause?.code ? `${e.message} (${e.cause.code})` : e.message
+      res.status(500).send(`登录失败: ${detail}`)
     }
     return
   }

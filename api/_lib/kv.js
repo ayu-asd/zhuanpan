@@ -1,4 +1,16 @@
-import { kv } from '@vercel/kv'
+import { Redis } from '@upstash/redis'
+
+let client
+function getRedis() {
+  if (client) return client
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) {
+    throw new Error('未配置 Redis：请设置 KV_REST_API_URL/KV_REST_API_TOKEN 或 UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN')
+  }
+  client = new Redis({ url, token })
+  return client
+}
 
 const USER_KEY = (ghId) => `user:${ghId}`
 const WHEELS_KEY = (userId) => `wheels:${userId}`
@@ -9,23 +21,23 @@ function makeId() {
 }
 
 export async function getUserByGhId(ghId) {
-  return await kv.get(USER_KEY(ghId))
+  return await getRedis().get(USER_KEY(ghId))
 }
 
 export async function saveUser(user) {
-  await kv.set(USER_KEY(user.github_id), user)
+  await getRedis().set(USER_KEY(user.github_id), user)
 }
 
 export async function getWheels(userId) {
-  return (await kv.get(WHEELS_KEY(userId))) || []
+  return (await getRedis().get(WHEELS_KEY(userId))) || []
 }
 
 export async function saveWheels(userId, wheels) {
-  await kv.set(WHEELS_KEY(userId), wheels)
+  await getRedis().set(WHEELS_KEY(userId), wheels)
 }
 
 export async function getHistory(userId) {
-  return (await kv.get(HISTORY_KEY(userId))) || []
+  return (await getRedis().get(HISTORY_KEY(userId))) || []
 }
 
 export async function saveHistory(userId, history) {
@@ -37,6 +49,6 @@ export async function saveHistory(userId, history) {
     itemText: h.itemText || '',
     timestamp: h.timestamp || new Date().toISOString()
   }))
-  await kv.set(HISTORY_KEY(userId), clean.slice(0, 200))
+  await getRedis().set(HISTORY_KEY(userId), clean.slice(0, 200))
   return clean
 }
